@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b16">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b16;color:#d9f5ff;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+ min-height:100vh;text-align:center;
+}
+header{padding:24px 15px 5px}
+h1{letter-spacing:9px;color:#58d9ff;font-size:29px}
+.sub{font-size:10px;letter-spacing:4px;color:#648da7}
+.core{
+ width:220px;height:220px;border-radius:50%;
+ margin:45px auto 25px;
+ display:grid;place-items:center;
+ border:2px solid #36bfff;
+ box-shadow:0 0 25px #087cbd, inset 0 0 35px #087cbd55;
+ animation:pulse 3s infinite;
+}
+.core-inner{
+ width:155px;height:155px;border-radius:50%;
+ border:2px dashed #50dfff;
+ display:grid;place-items:center;
+ background:radial-gradient(#174c70,#071425 70%);
+}
+.core-inner span{font-size:48px;color:#75eaff}
+@keyframes pulse{
+ 50%{box-shadow:0 0 45px #16baff,inset 0 0 45px #087cbd99}
+}
+.status{color:#4de6ff;font-size:12px;letter-spacing:3px}
+#reply{
+ margin:25px auto;max-width:340px;min-height:55px;
+ padding:12px;color:#c4eaff;font-size:15px;
+}
+.controls{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+button{
+ background:#09243a;color:#6ce4ff;border:1px solid #26a9e6;
+ border-radius:30px;padding:14px 22px;font-size:14px;
+}
+button:active{background:#12628b}
+input{
+ background:#091a2a;border:1px solid #2179a5;
+ color:white;border-radius:25px;padding:14px;
+ width:65%;margin:15px 0;
+}
+footer{font-size:10px;color:#52768e;padding:35px}
+</style>
+</head>
+<body>
+<header>
+<h1>J.A.R.V.I.S</h1>
+<div class="sub">PERSONAL AI SYSTEM</div>
+</header>
+
+<div class="core">
+ <div class="core-inner"><span>◈</span></div>
+</div>
+
+<div class="status" id="status">SYSTEM ONLINE</div>
+<div id="reply">Good day. I am JARVIS. How may I assist you?</div>
+
+<div class="controls">
+<button onclick="listen()">🎙 SPEAK</button>
+<button onclick="speak('Hello. I am JARVIS. How can I help you?')">🔊 VOICE</button>
+</div>
+
+<div>
+<input id="command" placeholder="Type your command...">
+<button onclick="send()">SEND</button>
+</div>
+
+<div class="controls">
+<button onclick="speak('All systems are ready.')">SYSTEM CHECK</button>
+<button onclick="clearChat()">RESET</button>
+</div>
+
+<footer>JARVIS AI • IOS EDITION • V1.0</footer>
+
+<script>
+const reply=document.getElementById("reply");
+const status=document.getElementById("status");
+
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  reply.innerText="Voice is not supported in this browser.";
+  return;
+ }
+ speechSynthesis.cancel();
+ let msg=new SpeechSynthesisUtterance(text);
+ msg.lang="en-US";
+ msg.rate=0.95;
+ msg.pitch=1.08;
+ const voices=speechSynthesis.getVoices();
+ const female=voices.find(v=>
+  /female|samantha|zira|aria/i.test(v.name)
+ );
+ if(female)msg.voice=female;
+ speechSynthesis.speak(msg);
+}
+
+function answer(text){
+ let q=text.toLowerCase();
+ let response="I am ready to help. Tell me more about your task.";
+
+ if(q.includes("hello")||q.includes("hi"))
+ response="Hello. JARVIS is online. How can I help you?";
+ else if(q.includes("time"))
+ response="The current time is "+new Date().toLocaleTimeString();
+ else if(q.includes("date"))
+ response="Today's date is "+new Date().toLocaleDateString();
+ else if(q.includes("nexora"))
+ response="Let's work on building your NEXORA business.";
+ else if(q.includes("trading"))
+ response="I can help you study markets and organize your trading journal.";
+ else if(q.includes("jarvis"))
+ response="Yes. I am listening.";
+
+ reply.innerText=response;
+ speak(response);
+}
+
+function send(){
+ let input=document.getElementById("command");
+ if(!input.value.trim())return;
+ answer(input.value);
+ input.value="";
+}
+
+function listen(){
+ const Recognition=window.SpeechRecognition||
+ window.webkitSpeechRecognition;
+ if(!Recognition){
+  reply.innerText="Speech recognition is unavailable in this browser. Try typing instead.";
+  return;
+ }
+ const recognition=new Recognition();
+ recognition.lang="en-US";
+ recognition.onstart=()=>status.innerText="LISTENING...";
+ recognition.onend=()=>status.innerText="SYSTEM ONLINE";
+ recognition.onresult=e=>{
+  let text=e.results[0][0].transcript;
+  document.getElementById("command").value=text;
+  answer(text);
+ };
+ recognition.onerror=()=>status.innerText="MICROPHONE UNAVAILABLE";
+ recognition.start();
+}
+
+function clearChat(){
+ speechSynthesis.cancel();
+ reply.innerText="JARVIS is ready for your next command.";
+ status.innerText="SYSTEM ONLINE";
+}
+</script>
+</body>
+</html>
